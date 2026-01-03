@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP 3D Assets - Preview</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-bg: #0a0a0a;
+            --color-surface: #141414;
+            --color-border: #262626;
+            --color-primary: #CCFF00;
+            --color-text: #fafafa;
+            --color-text-muted: #a3a3a3;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+        
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        h1 .badge {
+            background: var(--color-primary);
+            color: #0a0a0a;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: var(--color-text-muted);
+        }
+        
+        h2 {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--color-primary);
+        }
+        
+        .section {
+            margin-bottom: 3rem;
+        }
+        
+        .assets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .asset-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        
+        .asset-card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+        
+        .asset-preview {
+            height: 200px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .asset-preview canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .asset-preview .placeholder {
+            color: var(--color-text-muted);
+            font-size: 3rem;
+        }
+        
+        .asset-info {
+            padding: 1.5rem;
+        }
+        
+        .asset-name {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .asset-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .asset-meta span {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+        }
+        
+        .asset-url {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            word-break: break-all;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .asset-url:hover {
+            border-color: var(--color-primary);
+            color: var(--color-text);
+        }
+        
+        .asset-url::after {
+            content: 'Clique para copiar';
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.65rem;
+            background: var(--color-primary);
+            color: #0a0a0a;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .asset-url:hover::after {
+            opacity: 1;
+        }
+        
+        .asset-url.copied::after {
+            content: 'Copiado!';
+            background: #22c55e;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-border);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--color-border);
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+        }
+        
+        footer a {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        
+        @media (max-width: 640px) {
+            .assets-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                IP 3D Assets
+                <span class="badge">CDN</span>
+            </h1>
+            <p class="subtitle">Repositório de assets 3D para uso no Webflow</p>
+        </header>
+        
+        <section class="section">
+            <h2>// Modelos 3D</h2>
+            <div class="assets-grid">
+                <div class="asset-card">
+                    <div class="asset-preview" id="iphonePreview">
+                        <div class="loading-spinner"></div>
+                    </div>
+                    <div class="asset-info">
+                        <div class="asset-name">iphone.glb</div>
+                        <div class="asset-meta">
+                            <span>~360KB</span>
+                            <span class="status-indicator">
+                                <span class="status-dot"></span>
+                                Disponível
+                            </span>
+                        </div>
+                        <div class="asset-url" onclick="copyUrl(this)">
+                            ./models/iphone.glb
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2>// Rive Animations</h2>
+            <div class="assets-grid">
+                <div class="asset-card">
+                    <div class="asset-preview">
+                        <canvas id="riveCanvas"></canvas>
+                    </div>
+                    <div class="asset-info">
+                        <div class="asset-name">ip_telas_lp_teste.riv</div>
+                        <div class="asset-meta">
+                            <span class="status-indicator">
+                                <span class="status-dot"></span>
+                                Disponível
+                            </span>
+                        </div>
+                        <div class="asset-url" onclick="copyUrl(this)">
+                            ./rive/ip_telas_lp_teste.riv
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>InfinitePay • <a href="https://github.com" target="_blank">Ver no GitHub</a></p>
+        </footer>
+    </div>
+    
+    <!-- Three.js for 3D Preview -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        
+        // Setup 3D Preview
+        const container = document.getElementById('iphonePreview');
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+        camera.position.set(0, 0, 3);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+        
+        // Clear container and add canvas
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+        
+        // Controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enableZoom = false;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 2;
+        
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(5, 10, 7.5);
+        scene.add(directionalLight);
+        
+        const backLight = new THREE.DirectionalLight(0xCCFF00, 0.3);
+        backLight.position.set(-5, -5, -5);
+        scene.add(backLight);
+        
+        // Load model
+        const loader = new GLTFLoader();
+        loader.load(
+            './models/iphone.glb',
+            (gltf) => {
+                const model = gltf.scene;
+                
+                // Center and scale
+                const box = new THREE.Box3().setFromObject(model);
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const scale = 2 / maxDim;
+                
+                model.position.sub(center);
+                model.scale.setScalar(scale);
+                
+                scene.add(model);
+            },
+            (progress) => {
+                console.log('Loading:', (progress.loaded / progress.total * 100).toFixed(0) + '%');
+            },
+            (error) => {
+                console.error('Error loading model:', error);
+                container.innerHTML = '<span class="placeholder">📦</span>';
+            }
+        );
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        // Resize handler
+        window.addEventListener('resize', () => {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        });
+    </script>
+    
+    <script>
+        // Copy URL functionality
+        function copyUrl(element) {
+            const baseUrl = window.location.origin + window.location.pathname.replace('index.html', '');
+            const relativePath = element.textContent.trim().replace('./', '');
+            const fullUrl = baseUrl + relativePath;
+            
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                element.classList.add('copied');
+                setTimeout(() => {
+                    element.classList.remove('copied');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
+
